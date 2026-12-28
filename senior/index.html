@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>그림 자랑방</title>
+<meta name="description" content="환타 선생님 미술 수업 — 내 그림을 올리고 함께 구경하는 곳">
+<meta name="theme-color" content="#FFF3F5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="그림자랑방">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light;--bg:#FFF3F5;--ink:#1A1A1A;--sub:#6e5f64;--card:#fff;--pinkcard:#FFD3DF;--coral:#FF5C8A;--gold:#FFC2D3;--sky:#EAF4FB;--blue:#9CCDEB;--line:#1A1A1A}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.55 Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{margin:0;line-height:1.15;letter-spacing:-.02em}
+button,input{font:inherit;color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.box{background:var(--card);border:2.5px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);padding:20px;margin:0 0 24px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line);padding:4px 14px;font-weight:800;font-size:16px;background:var(--card)}
+mark{background:var(--gold);color:var(--ink);padding:0 6px;border-radius:8px}
+.note{font-size:16px;color:var(--sub)}
+
+/* 머리 */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0 12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:23px}
+.logo i{width:46px;height:46px;border:2.5px solid var(--line);border-radius:14px;box-shadow:0 3px 0 var(--line);background:var(--pinkcard);display:grid;place-items:center;flex:none}
+.logo small{display:block;font-size:13px;font-weight:700;color:var(--sub);letter-spacing:0}
+
+/* 큰 버튼 */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;padding:12px 18px;border:2.5px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);background:var(--card);font-weight:900;font-size:22px;cursor:pointer;text-decoration:none;transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.btn.main{background:var(--coral)}
+.btn.dark{background:#1A1A1A;color:#fff}
+.btn.small{min-height:52px;font-size:18px;border-radius:14px;box-shadow:0 4px 0 var(--line)}
+.btn:disabled{opacity:.6}
+.btn:focus-visible,.tab:focus-visible,.cls:focus-visible,input:focus-visible{outline:4px solid var(--blue);outline-offset:2px}
+.emoji{font-size:30px;line-height:1}
+
+/* 입력 */
+label.f{display:block;font-weight:900;font-size:21px;margin:0 0 8px}
+input.t{width:100%;min-height:62px;padding:10px 16px;border:2.5px solid var(--line);border-radius:16px;background:#fff;font-size:24px;font-weight:700;margin:0 0 18px}
+input.t::placeholder{color:#b9aab0;font-weight:600}
+.classes{display:grid;gap:10px;margin:0 0 18px}
+.cls{display:flex;align-items:center;gap:12px;min-height:58px;padding:10px 16px;border:2.5px solid var(--line);border-radius:16px;background:#fff;font-weight:800;font-size:20px;text-align:left;cursor:pointer}
+.cls::before{content:"";width:26px;height:26px;border:2.5px solid var(--line);border-radius:50%;flex:none;background:#fff}
+.cls[aria-checked=true]{background:var(--pinkcard)}
+.cls[aria-checked=true]::before{background:var(--coral);box-shadow:inset 0 0 0 4px #fff}
+.fixedcls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;font-weight:800;font-size:20px}
+.agree{display:flex;gap:12px;align-items:flex-start;padding:14px;border:2.5px dashed var(--line);border-radius:16px;background:var(--sky);margin:0 0 18px;cursor:pointer}
+.agree input{width:32px;height:32px;flex:none;margin:2px 0 0;accent-color:var(--coral)}
+.agree b{display:block;font-size:19px}
+.agree span{font-size:16px;color:var(--sub);line-height:1.45}
+.err{background:#1A1A1A;color:#fff;border-radius:14px;padding:12px 16px;font-weight:700;font-size:18px;margin:0 0 16px}
+
+/* 홈 */
+.hello{background:var(--pinkcard)}
+.hello h1{font-size:clamp(28px,7vw,36px);font-weight:900;margin:0 0 8px}
+.hello .row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.hello .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hello .btn{flex-direction:column;min-height:110px;gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px;position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0}
+.tab{min-height:56px;border:2.5px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--line);background:#fff;font-weight:900;font-size:19px;cursor:pointer}
+.tab[aria-selected=true]{background:#1A1A1A;color:#fff}
+.gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:620px){.gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{border:2.5px solid var(--line);border-radius:18px;box-shadow:0 5px 0 var(--line);background:#fff;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;text-align:left;padding:0}
+.card .ph{aspect-ratio:1;background:var(--sky);border-bottom:2.5px solid var(--line);overflow:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .meta{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.card .nm{font-weight:900;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cp{font-size:15px;color:var(--sub);padding:0 12px 10px;margin-top:-6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .cl{font-weight:900;font-size:16px;white-space:nowrap}
+.empty{text-align:center;padding:34px 16px;font-weight:700}
+.empty .emoji{font-size:46px;display:block;margin-bottom:8px}
+.more{margin:18px 0 0}
+
+/* 설치 안내 띠 */
+.install{display:flex;align-items:center;gap:12px;background:var(--sky)}
+.install p{margin:0;font-weight:800;font-size:18px;flex:1}
+.install .btn{width:auto;flex:none;min-height:52px;font-size:18px;padding:8px 16px}
+
+/* 모달 */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(26,26,26,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+@media(min-width:620px){.modal{align-items:center}}
+.sheet{width:100%;max-width:640px;max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);border:2.5px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);padding:18px}
+.sheet h2{font-size:26px;font-weight:900;margin:0 0 14px}
+.prev{position:relative;border:2.5px solid var(--line);border-radius:18px;overflow:hidden;background:#fff;margin:0 0 14px}
+.prev img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#fff}
+.btns{display:grid;gap:12px}
+.btns.two{grid-template-columns:1fr 1fr}
+.view img{display:block;width:100%;max-height:62dvh;object-fit:contain;background:#fff;border:2.5px solid var(--line);border-radius:18px;margin:0 0 12px}
+.view .who{font-size:24px;font-weight:900}
+.view .when{font-size:16px;color:var(--sub);margin:2px 0 8px}
+.view .cap{font-size:20px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+.clapbig.done{background:var(--gold)}
+.steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:700;font-size:19px}
+.steps li b.n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--coral);border:2.5px solid var(--line);display:grid;place-items:center;font-weight:900}
+.steps svg{vertical-align:-6px}
+.busy{position:fixed;inset:0;z-index:80;background:rgba(255,243,245,.92);display:grid;place-items:center;text-align:center;font-weight:900;font-size:24px}
+.spin{width:64px;height:64px;margin:0 auto 16px;border:7px solid var(--pinkcard);border-top-color:var(--coral);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;background:#1A1A1A;color:#fff;font-weight:900;font-size:21px;padding:14px 22px;border-radius:999px;box-shadow:0 5px 0 var(--coral);white-space:nowrap}
+.demo{background:#1A1A1A;color:#fff;text-align:center;font-weight:800;font-size:15px;padding:8px 12px}
+footer{text-align:center;padding:10px 0 40px;font-size:16px;color:var(--sub)}
+footer button{background:none;border:0;text-decoration:underline;font-size:16px;color:var(--sub);cursor:pointer;padding:10px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo" id="demoBar" hidden>미리보기 모드예요 — 올린 사진은 저장되지 않아요</div>
+
+<div class="wrap">
+<header>
+  <div class="logo"><i><svg width="28" height="22" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 5c3-3 5 3 8 0s5 3 8 0 4 0 4 0" fill="none" stroke="#FF5C8A" stroke-width="2.8" stroke-linecap="round"/><path d="M2 12c3-3 5 3 8 0s5 3 8 0 4 0 4 0" fill="none" stroke="#5aa9d6" stroke-width="2.8" stroke-linecap="round"/></svg></i><span>그림 자랑방<small>환타 선생님 미술 수업</small></span></div>
+</header>
+
+<!-- 설치 안내 -->
+<section class="box install" id="installBar" hidden>
+  <p>📲 휴대폰 화면에<br>바로가기 만들기</p>
+  <button class="btn dark" type="button" id="installBtn">만들기</button>
+</section>
+
+<!-- 들어오기 -->
+<section class="box" id="loginView" hidden>
+  <h2 style="font-size:28px;font-weight:900;margin:0 0 6px">어서 오세요! 👋</h2>
+  <p class="note" style="margin:0 0 20px">이름과 휴대폰 번호만 적으면 들어갈 수 있어요.<br>처음 한 번만 하면, 다음부터는 바로 들어가요.</p>
+  <form id="loginForm" novalidate>
+    <label class="f" for="nm">이름</label>
+    <input class="t" id="nm" autocomplete="name" placeholder="예) 김영자" maxlength="20">
+    <label class="f" for="ph">휴대폰 번호</label>
+    <input class="t" id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13">
+    <div id="clsWrap">
+      <p class="f" id="clsLabel" style="font-weight:900;font-size:21px;margin:0 0 8px">다니는 반</p>
+      <div class="classes" id="classes" role="radiogroup" aria-labelledby="clsLabel"></div>
+    </div>
+    <div class="fixedcls" id="fixedCls" hidden></div>
+    <label class="agree"><input type="checkbox" id="agree"><span><b>개인정보 모으는 것에 동의해요</b>수업 연락과 생신 축하를 위해 이름·휴대폰 번호를 선생님만 볼 수 있게 보관해요. 그만두시면 언제든 지워 드려요.</span></label>
+    <div class="err" id="loginErr" role="alert" hidden></div>
+    <button class="btn main" type="submit" id="loginBtn">들어가기</button>
+  </form>
+</section>
+
+<!-- 홈 -->
+<div id="homeView" hidden>
+  <section class="box hello">
+    <h1 id="hi"></h1>
+    <div class="row"><span class="pill" id="myCls"></span></div>
+    <div class="grid2">
+      <button class="btn main" type="button" id="camBtn"><span class="emoji">📷</span>사진 찍기</button>
+      <button class="btn" type="button" id="albBtn"><span class="emoji">🖼️</span>앨범에서 고르기</button>
+    </div>
+    <input type="file" id="camIn" accept="image/*" capture="environment" hidden>
+    <input type="file" id="albIn" accept="image/*" hidden>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="class" aria-selected="true">우리 반</button>
+    <button class="tab" role="tab" data-tab="all" aria-selected="false">전체</button>
+    <button class="tab" role="tab" data-tab="mine" aria-selected="false">내 그림</button>
+  </div>
+  <div class="gal" id="gal"></div>
+  <div class="empty" id="empty" hidden></div>
+  <button class="btn small more" type="button" id="moreBtn" hidden>더 보기</button>
+</div>
+
+<footer id="foot" hidden>
+  모르는 건 선생님께 물어보세요 🙂<br>
+  <button type="button" id="logout">다른 사람으로 들어가기</button>
+</footer>
+</div>
+
+<!-- 올리기 확인 -->
+<div class="modal" id="upModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="upTitle">
+    <h2 id="upTitle">이 그림을 올릴까요?</h2>
+    <div class="prev"><img id="upImg" alt="올릴 그림"></div>
+    <div class="btns" style="margin:0 0 14px"><button class="btn small" type="button" id="rotBtn">↻ 사진 돌리기</button></div>
+    <label class="f" for="cap" style="font-size:19px">한마디 <span class="note">(안 써도 돼요)</span></label>
+    <input class="t" id="cap" maxlength="60" placeholder="예) 우리 집 앞 벚꽃" style="font-size:21px">
+    <div class="btns two">
+      <button class="btn" type="button" id="upCancel">그만두기</button>
+      <button class="btn main" type="button" id="upGo">올리기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 크게 보기 -->
+<div class="modal" id="viewModal" hidden>
+  <div class="sheet view" role="dialog" aria-modal="true" aria-labelledby="vWho">
+    <img id="vImg" alt="">
+    <div class="who" id="vWho"></div>
+    <div class="when" id="vWhen"></div>
+    <div class="cap" id="vCap" hidden></div>
+    <div class="btns">
+      <button class="btn main clapbig" type="button" id="vClap"></button>
+      <button class="btn" type="button" id="vClose">닫기</button>
+      <button class="btn small" type="button" id="vHide" hidden>이 그림 내리기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 설치 방법 -->
+<div class="modal" id="guideModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gTitle">
+    <h2 id="gTitle">휴대폰 화면에 바로가기 만들기</h2>
+    <div id="gBody"></div>
+    <button class="btn" type="button" id="gClose">닫기</button>
+  </div>
+</div>
+
+<div class="busy" id="busy" hidden><div><div class="spin"></div><span id="busyMsg">잠시만요…</span></div></div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ▼▼ 구글 Apps Script 웹 앱 주소를 여기에 넣으세요 ▼▼ */
+const API_URL = '';
+/* ▲▲ ─────────────────────────────────────────── ▲▲ */
+
+const $ = id => document.getElementById(id);
+const qs = new URLSearchParams(location.search);
+const DEMO = !API_URL || qs.has('demo');
+const PAGE = 40;
+const ls = {
+  get: (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d } catch (_) { return d } },
+  set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch (_) {} },
+  del: k => { try { localStorage.removeItem(k) } catch (_) {} }
+};
+if (qs.get('c')) ls.set('gj_hint', qs.get('c'));
+let me = ls.get('gj_me', null);
+let classes = [], chosen = ls.get('gj_hint', ''), tab = 'class', works = [], total = 0, current = null;
+let pending = null, rot = 0, pendingData = '';
+const clapped = new Set(ls.get('gj_claps', []));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const img = (w, sz) => w.src || `https://drive.google.com/thumbnail?id=${encodeURIComponent(w.fileId)}&sz=w${sz}`;
+const when = s => { const m = String(s).match(/(\d{4})-(\d{2})-(\d{2})/); return m ? `${+m[2]}월 ${+m[3]}일` : s };
+
+/* ── 서버 ── */
+async function api(action, data = {}, post = false) {
+  if (DEMO) return demoApi(action, data);
+  let res;
+  if (post) res = await fetch(API_URL, { method: 'POST', body: JSON.stringify({ action, ...data }) });
+  else res = await fetch(API_URL + '?' + new URLSearchParams({ action, ...data, _: Date.now() }));
+  if (!res.ok) throw new Error('인터넷 연결을 확인해 주세요.');
+  const j = await res.json();
+  if (!j.ok) throw new Error(j.error || '문제가 생겼어요. 다시 해 주세요.');
+  return j;
+}
+
+/* ── 화면 전환 ── */
+function show(v) {
+  $('loginView').hidden = v !== 'login';
+  $('homeView').hidden = v !== 'home';
+  $('foot').hidden = v !== 'home';
+}
+function busy(msg) { $('busyMsg').textContent = msg || '잠시만요…'; $('busy').hidden = !msg; }
+let tt; function toast(t) { const el = $('toast'); el.textContent = t; el.hidden = false; clearTimeout(tt); tt = setTimeout(() => el.hidden = true, 2600) }
+function openModal(id) { $(id).hidden = false; document.body.style.overflow = 'hidden' }
+function closeModal(id) { $(id).hidden = true; if ([...document.querySelectorAll('.modal')].every(m => m.hidden)) document.body.style.overflow = '' }
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModal(m.id) }));
+
+/* ── 들어오기 ── */
+function renderClasses() {
+  const fixed = chosen && classes.includes(chosen) && qs.get('c');
+  $('clsWrap').hidden = !!fixed;
+  $('fixedCls').hidden = !fixed;
+  if (fixed) $('fixedCls').innerHTML = `<span class="note" style="font-weight:700">반</span><span class="pill" style="background:var(--pinkcard)">${esc(chosen)}</span>`;
+  $('classes').innerHTML = classes.map(c => `<button type="button" class="cls" role="radio" aria-checked="${c === chosen}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+}
+$('classes').addEventListener('click', e => {
+  const b = e.target.closest('.cls'); if (!b) return;
+  chosen = b.dataset.c; renderClasses();
+});
+$('ph').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+});
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = t => { $('loginErr').textContent = t; $('loginErr').hidden = !t; if (t) $('loginErr').scrollIntoView({ block: 'center', behavior: 'smooth' }) };
+  const name = $('nm').value.replace(/\s+/g, ''), phone = $('ph').value.replace(/\D/g, '');
+  if (name.length < 2) return err('이름을 적어 주세요.');
+  if (!/^01\d{8,9}$/.test(phone)) return err('휴대폰 번호 11자리를 적어 주세요.');
+  if (!$('agree').checked) return err('동의 칸에 체크해 주세요.');
+  err('');
+  $('loginBtn').disabled = true; busy('들어가는 중…');
+  try {
+    const r = await api('login', { name, phone, cls: chosen, consent: true }, true);
+    me = { ...r.member, token: r.token }; ls.set('gj_me', me);
+    busy(); startHome(r.isNew ? `${me.name} 님, 환영해요! 🎉` : `${me.name} 님, 반가워요!`);
+  } catch (x) { busy(); err(x.message); }
+  finally { $('loginBtn').disabled = false; }
+});
+
+/* ── 홈 ── */
+function startHome(msg) {
+  show('home');
+  $('hi').innerHTML = `<mark>${esc(me.name)}</mark> 님,<br>오늘 그린 그림 자랑해요!`;
+  $('myCls').textContent = me.cls || '반 정하기 전';
+  tab = me.cls ? 'class' : 'all';
+  setTab(tab);
+  if (msg) toast(msg);
+}
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  works = []; total = 0; loadWorks();
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => setTab(b.dataset.tab)));
+async function loadWorks(append) {
+  const gal = $('gal');
+  if (!append) { gal.innerHTML = ''; $('empty').hidden = false; $('empty').innerHTML = '<div class="spin"></div>그림을 불러오는 중…'; $('moreBtn').hidden = true; }
+  try {
+    const r = await api('list', { scope: tab, cls: me.cls || '', member: me.id, offset: works.length, size: PAGE });
+    works = works.concat(r.works); total = r.total;
+    renderWorks();
+  } catch (x) { $('empty').hidden = false; $('empty').innerHTML = `<span class="emoji">😥</span>${esc(x.message)}`; }
+}
+function renderWorks() {
+  $('gal').innerHTML = works.map((w, i) => `<button type="button" class="card" data-i="${i}">
+    <div class="ph"><img loading="lazy" src="${esc(img(w, 600))}" alt="${esc(w.name)} 님의 그림"></div>
+    <div class="meta"><span class="nm">${esc(w.name)}</span><span class="cl">👏 ${w.claps}</span></div>
+    ${w.caption ? `<div class="cp">${esc(w.caption)}</div>` : ''}</button>`).join('');
+  const none = { class: '우리 반에 아직 올린 그림이 없어요.<br>첫 번째로 올려 보세요!', all: '아직 올린 그림이 없어요.', mine: '아직 올린 그림이 없어요.<br>위의 <b>사진 찍기</b>를 눌러 보세요!' };
+  $('empty').hidden = works.length > 0;
+  if (!works.length) $('empty').innerHTML = `<span class="emoji">🎨</span>${none[tab]}`;
+  $('moreBtn').hidden = works.length >= total;
+}
+$('moreBtn').addEventListener('click', () => loadWorks(true));
+$('gal').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openView(works[+c.dataset.i]) });
+
+/* ── 크게 보기 + 박수 ── */
+function openView(w) {
+  current = w;
+  $('vImg').src = img(w, 1600); $('vImg').alt = `${w.name} 님의 그림`;
+  $('vWho').textContent = `${w.name} 님`;
+  $('vWhen').textContent = `${when(w.at)} · ${w.cls}`;
+  $('vCap').hidden = !w.caption; $('vCap').textContent = w.caption;
+  $('vHide').hidden = w.member !== me.id;
+  paintClap(); openModal('viewModal');
+}
+function paintClap() {
+  const done = clapped.has(current.id);
+  $('vClap').classList.toggle('done', done);
+  $('vClap').innerHTML = done ? `👏 박수 쳤어요 (${current.claps})` : `👏 박수 치기 (${current.claps})`;
+}
+$('vClap').addEventListener('click', async () => {
+  if (clapped.has(current.id)) return toast('이미 박수 쳤어요 👏');
+  const w = current; clapped.add(w.id); ls.set('gj_claps', [...clapped]); w.claps++; paintClap(); renderWorks();
+  try { const r = await api('clap', { id: w.id }, true); w.claps = r.claps; if (current === w) paintClap(); renderWorks(); } catch (_) {}
+});
+$('vClose').addEventListener('click', () => closeModal('viewModal'));
+$('vHide').addEventListener('click', async () => {
+  if (!confirm('이 그림을 내릴까요? 다른 분들 화면에서 사라져요.')) return;
+  busy('내리는 중…');
+  try { await api('hide', { id: current.id, member: me.id, token: me.token }, true); closeModal('viewModal'); busy(); toast('그림을 내렸어요'); setTab(tab); }
+  catch (x) { busy(); alertBox(x.message); }
+});
+function alertBox(t) { toast(t) }
+
+/* ── 사진 올리기 ── */
+$('camBtn').addEventListener('click', () => $('camIn').click());
+$('albBtn').addEventListener('click', () => $('albIn').click());
+['camIn', 'albIn'].forEach(id => $(id).addEventListener('change', async e => {
+  const f = e.target.files && e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  pending = f; rot = 0; $('cap').value = '';
+  busy('사진 준비하는 중…');
+  try { await makePreview(); busy(); openModal('upModal'); }
+  catch (_) { busy(); toast('이 사진은 열 수 없어요. 다른 사진을 골라 주세요.'); }
+}));
+async function decode(file) {
+  if (window.createImageBitmap) { try { return await createImageBitmap(file, { imageOrientation: 'from-image' }) } catch (_) {} }
+  return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file) });
+}
+async function makePreview() {
+  const b = await decode(pending);
+  const W = b.width || b.naturalWidth, H = b.height || b.naturalHeight;
+  const sc = Math.min(1, 1600 / Math.max(W, H)), w = Math.round(W * sc), h = Math.round(H * sc);
+  const side = rot % 180 !== 0, c = document.createElement('canvas');
+  c.width = side ? h : w; c.height = side ? w : h;
+  const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+  x.translate(c.width / 2, c.height / 2); x.rotate(rot * Math.PI / 180); x.drawImage(b, -w / 2, -h / 2, w, h);
+  pendingData = c.toDataURL('image/jpeg', .85);
+  $('upImg').src = pendingData;
+}
+$('rotBtn').addEventListener('click', async () => { rot = (rot + 90) % 360; await makePreview() });
+$('upCancel').addEventListener('click', () => { pending = null; closeModal('upModal') });
+$('upGo').addEventListener('click', async () => {
+  busy('그림 올리는 중…'); $('busyMsg').innerHTML = '그림 올리는 중…<br><small style="font-size:18px">잠시만 기다려 주세요</small>';
+  try {
+    await api('upload', { member: me.id, token: me.token, image: pendingData, caption: $('cap').value.trim() }, true);
+    closeModal('upModal'); busy(); toast('올렸어요! 멋져요 👏');
+    setTab(me.cls ? 'class' : 'all');
+    scrollTo({ top: $('gal').offsetTop - 90, behavior: 'smooth' });
+  } catch (x) {
+    busy();
+    if (/로그인 만료|다시 들어와/.test(x.message)) { closeModal('upModal'); logout(); }
+    toast(x.message);
+  }
+});
+
+/* ── 나가기 ── */
+function logout() { ls.del('gj_me'); me = null; $('nm').value = ''; $('ph').value = ''; $('agree').checked = false; show('login'); renderClasses(); scrollTo(0, 0) }
+$('logout').addEventListener('click', () => { if (confirm('지금 휴대폰에서 나갈까요?')) logout() });
+
+/* ── 휴대폰 화면에 설치 ── */
+const ua = navigator.userAgent;
+const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/i.test(ua);
+const isKakao = /KAKAOTALK/i.test(ua);
+const inApp = isKakao || /NAVER\(inapp|Instagram|FBAN|FBAV|Line\/|DaumApps|BAND\//i.test(ua);
+const isSamsung = /SamsungBrowser/i.test(ua);
+let deferred = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
+window.addEventListener('appinstalled', () => { $('installBar').hidden = true; toast('바로가기를 만들었어요! 🎉') });
+if (!isStandalone && (isIOS || isAndroid)) $('installBar').hidden = false;
+const shareIco = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1A6FD8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-label="공유 버튼"><path d="M8 8H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2"/><path d="M12 15V3M8 7l4-4 4 4"/></svg>';
+const steps = a => `<ol class="steps">${a.map((s, i) => `<li><b class="n">${i + 1}</b><span>${s}</span></li>`).join('')}</ol>`;
+$('installBtn').addEventListener('click', async () => {
+  if (deferred) { deferred.prompt(); const r = await deferred.userChoice; deferred = null; if (r.outcome === 'accepted') $('installBar').hidden = true; return; }
+  const url = location.href.split('#')[0];
+  let h = '';
+  if (inApp) {
+    h = `<p style="font-weight:700;margin:0 0 14px">지금은 ${isKakao ? '카카오톡' : '다른 앱'} 안에서 열려 있어서 바로가기를 만들 수 없어요. 먼저 ${isIOS ? '사파리' : '크롬'}로 열어 주세요.</p>`;
+    if (isKakao) h += `<a class="btn main" style="margin:0 0 14px" href="kakaotalk://web/openExternal?url=${encodeURIComponent(url)}">${isIOS ? '사파리' : '크롬'}로 열기</a>`;
+    else if (isAndroid) h += `<a class="btn main" style="margin:0 0 14px" href="intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end">크롬으로 열기</a>`;
+    else h += steps(['화면 오른쪽 아래(또는 위)의 <b>⋯</b> 또는 공유 버튼 누르기', '<b>Safari로 열기</b> 누르기', '열린 화면에서 다시 <b>만들기</b> 누르기']);
+  } else if (isIOS) {
+    h = steps([`화면 맨 아래 가운데 <b>공유 버튼</b> ${shareIco} 누르기`, '아래로 조금 내려서 <b>홈 화면에 추가</b> 누르기', '오른쪽 위 <b>추가</b> 누르기']) + '<p class="note" style="margin:0 0 14px">바탕화면에 생긴 <b>그림자랑방</b> 아이콘으로 들어가면, 이름·번호를 한 번만 다시 적어 주세요.</p>';
+  } else if (isSamsung) {
+    h = steps(['화면 아래 <b>≡</b> (줄 세 개) 누르기', '<b>현재 페이지 추가</b> 누르기', '<b>홈 화면</b> 누르기']);
+  } else {
+    h = steps(['화면 오른쪽 위 <b>⋮</b> (점 세 개) 누르기', '<b>홈 화면에 추가</b> 또는 <b>앱 설치</b> 누르기', '<b>설치</b> 또는 <b>추가</b> 누르기']);
+  }
+  $('gBody').innerHTML = h; openModal('guideModal');
+});
+$('gClose').addEventListener('click', () => closeModal('guideModal'));
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ── 미리보기용 가짜 서버 ── */
+let demo = null;
+function demoArt(h1, h2, h3) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#fffaf5"/><circle cx="110" cy="120" r="80" fill="hsl(${h1} 70% 70% / .7)"/><circle cx="190" cy="150" r="70" fill="hsl(${h2} 65% 68% / .65)"/><circle cx="140" cy="200" r="60" fill="hsl(${h3} 60% 66% / .6)"/><path d="M20 260c60-30 120 20 260-10" stroke="hsl(${h2} 40% 35%)" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+}
+function demoApi(action, d) {
+  if (!demo) {
+    const cls = ['주안노인문화센터', '검단근로자복합문화센터'];
+    const names = ['김영자', '박순희', '이정옥', '최명수', '정말순', '한복례', '오경자', '윤태호'];
+    demo = { classes: cls, works: names.map((n, i) => ({ id: 'D' + i, at: `2027-01-${String(20 - i).padStart(2, '0')} 11:00`, member: 'X' + i, name: n, cls: cls[i % 2], caption: ['봄날 벚꽃', '', '우리 손주', '바다 풍경', '', '빨간 사과', '꽃병', ''][i], src: demoArt(i * 47 % 360, (i * 47 + 120) % 360, (i * 47 + 220) % 360), claps: (i * 3) % 7 })) };
+  }
+  const wait = v => new Promise(r => setTimeout(() => r({ ok: true, ...v }), 450));
+  if (action === 'classes') return wait({ classes: demo.classes });
+  if (action === 'login') return wait({ member: { id: 'ME', name: d.name, cls: d.cls || demo.classes[0] }, token: 'demo', isNew: true });
+  if (action === 'list') {
+    let v = demo.works;
+    if (d.scope === 'class') v = v.filter(w => w.cls === d.cls);
+    if (d.scope === 'mine') v = v.filter(w => w.member === d.member);
+    return wait({ works: v.slice(d.offset, d.offset + d.size), total: v.length });
+  }
+  if (action === 'upload') { demo.works.unshift({ id: 'N' + Date.now(), at: new Date().toISOString().slice(0, 10) + ' 12:00', member: me.id, name: me.name, cls: me.cls, caption: d.caption, src: d.image, claps: 0 }); return wait({}) }
+  if (action === 'clap') { const w = demo.works.find(x => x.id === d.id); return wait({ claps: w ? w.claps : 1 }) }
+  if (action === 'hide') { demo.works = demo.works.filter(x => x.id !== d.id); return wait({}) }
+  return wait({});
+}
+
+/* ── 시작 ── */
+(async function init() {
+  $('demoBar').hidden = !DEMO;
+  if (me) { startHome(); }
+  else show('login');
+  try { const r = await api('classes'); classes = r.classes; if (!classes.includes(chosen)) chosen = classes.length === 1 ? classes[0] : ''; }
+  catch (_) { classes = []; }
+  renderClasses();
+})();
+</script>
+</body>
+</html>
