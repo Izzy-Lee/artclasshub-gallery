@@ -102,10 +102,20 @@ input.t::placeholder{color:#9fb5ab;font-weight:600}
 .prev img{display:block;width:100%;max-height:50dvh;object-fit:contain;background:#fff}
 .btns{display:grid;gap:12px}
 .btns.two{grid-template-columns:1fr 1fr}
-.view img{display:block;width:100%;max-height:62dvh;object-fit:contain;background:#fff;border:2.5px solid var(--line);border-radius:18px;margin:0 0 12px}
-.view .who{font-size:24px;font-weight:900}
-.view .when{font-size:16px;color:var(--sub);margin:2px 0 8px}
-.view .cap{font-size:20px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 14px;margin:0 0 14px}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.view .who{font-size:24px;font-weight:900;line-height:1.25}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:0;margin:0 0 10px;overscroll-behavior-x:contain}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;margin:0;padding:0 2px}
+.slide img{display:block;width:100%;height:min(56dvh,520px);object-fit:contain;background:#fff;border:2.5px solid var(--line);border-radius:18px}
+.slide .when{font-size:17px;color:var(--sub);font-weight:700;margin:8px 2px 0}
+.slide .cap{font-size:20px;font-weight:700;background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 14px;margin:8px 0 0}
+.vnav{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:0 0 14px}
+.vnav .btn{min-height:52px;font-size:19px}
+.vnav .hint{font-size:15px;color:var(--sub);font-weight:700;text-align:center}
+.dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:0 0 12px}
+.dots i{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);background:#fff}
+.dots i.on{background:var(--coral)}
 .clapbig.done{background:var(--gold)}
 .steps{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:12px}
 .steps li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2.5px solid var(--line);border-radius:16px;padding:12px 14px;font-weight:700;font-size:19px}
@@ -202,10 +212,10 @@ footer button{background:none;border:0;text-decoration:underline;font-size:16px;
 <!-- 크게 보기 -->
 <div class="modal" id="viewModal" hidden>
   <div class="sheet view" role="dialog" aria-modal="true" aria-labelledby="vWho">
-    <img id="vImg" alt="">
-    <div class="who" id="vWho"></div>
-    <div class="when" id="vWhen"></div>
-    <div class="cap" id="vCap" hidden></div>
+    <div class="vhead"><div class="who" id="vWho"></div><span class="pill" id="vCount"></span></div>
+    <div class="track" id="vTrack" tabindex="0" aria-label="그림 넘겨 보기"></div>
+    <div class="dots" id="vDots" aria-hidden="true"></div>
+    <div class="vnav" id="vNav"><button class="btn small" type="button" id="vPrev">‹ 이전</button><span class="hint">옆으로<br>넘겨 보세요</span><button class="btn small" type="button" id="vNext">다음 ›</button></div>
     <div class="btns">
       <button class="btn main clapbig" type="button" id="vClap"></button>
       <button class="btn" type="button" id="vClose">닫기</button>
@@ -343,25 +353,52 @@ function renderWorks() {
 $('moreBtn').addEventListener('click', () => loadWorks(true));
 $('gal').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openView(works[+c.dataset.i]) });
 
-/* ── 크게 보기 + 박수 ── */
-function openView(w) {
-  current = w;
-  $('vImg').src = img(w, 1600); $('vImg').alt = `${w.name} 님의 그림`;
-  $('vWho').textContent = `${w.name} 님`;
-  $('vWhen').textContent = `${when(w.at)} · ${w.cls}`;
-  $('vCap').hidden = !w.caption; $('vCap').textContent = w.caption;
-  $('vHide').hidden = w.member !== me.id;
-  paintClap(); openModal('viewModal');
+/* ── 크게 보기: 그 사람 그림만 좌우로 넘기기 ── */
+let slides = [], idx = 0;
+async function openView(w) {
+  slides = [w]; idx = 0;
+  $('vWho').textContent = `${w.name} 님의 그림`;
+  renderSlides(); openModal('viewModal');
+  try {
+    const r = await api('list', { scope: 'mine', member: w.member, offset: 0, size: 100 });
+    if (current !== w && slides[0] !== w) return;
+    const list = r.works.length ? r.works : [w];
+    const i = Math.max(0, list.findIndex(x => x.id === w.id));
+    slides = list; idx = i; renderSlides();
+  } catch (_) {}
 }
+function renderSlides() {
+  $('vTrack').innerHTML = slides.map(w => `<figure class="slide"><img src="${esc(img(w, 1600))}" alt="${esc(w.name)} 님의 그림" loading="lazy">
+    <figcaption><div class="when">${esc(when(w.at))} · ${esc(w.cls)}</div>${w.caption ? `<div class="cap">${esc(w.caption)}</div>` : ''}</figcaption></figure>`).join('');
+  const many = slides.length > 1;
+  $('vNav').hidden = !many; $('vDots').hidden = !many || slides.length > 20;
+  $('vDots').innerHTML = slides.map(() => '<i></i>').join('');
+  requestAnimationFrame(() => { $('vTrack').scrollTo({ left: idx * $('vTrack').clientWidth, behavior: 'instant' }); paintSlide(); });
+}
+function paintSlide() {
+  current = slides[idx];
+  $('vCount').textContent = `${idx + 1} / ${slides.length}`;
+  $('vCount').hidden = slides.length < 2;
+  [...$('vDots').children].forEach((d, i) => d.classList.toggle('on', i === idx));
+  $('vPrev').disabled = idx === 0; $('vNext').disabled = idx === slides.length - 1;
+  $('vHide').hidden = current.member !== me.id;
+  paintClap();
+}
+function go(i) { i = Math.max(0, Math.min(slides.length - 1, i)); $('vTrack').scrollTo({ left: i * $('vTrack').clientWidth, behavior: 'smooth' }); }
+let st; $('vTrack').addEventListener('scroll', () => { clearTimeout(st); st = setTimeout(() => { const i = Math.round($('vTrack').scrollLeft / $('vTrack').clientWidth); if (i !== idx && slides[i]) { idx = i; paintSlide(); } }, 60); });
+$('vPrev').addEventListener('click', () => go(idx - 1));
+$('vNext').addEventListener('click', () => go(idx + 1));
+addEventListener('keydown', e => { if ($('viewModal').hidden) return; if (e.key === 'ArrowLeft') go(idx - 1); if (e.key === 'ArrowRight') go(idx + 1); if (e.key === 'Escape') closeModal('viewModal'); });
 function paintClap() {
   const done = clapped.has(current.id);
   $('vClap').classList.toggle('done', done);
   $('vClap').innerHTML = done ? `👏 박수 쳤어요 (${current.claps})` : `👏 박수 치기 (${current.claps})`;
 }
+function syncClaps(id, n) { works.forEach(x => { if (x.id === id) x.claps = n }); slides.forEach(x => { if (x.id === id) x.claps = n }); renderWorks(); if (current && current.id === id) paintClap(); }
 $('vClap').addEventListener('click', async () => {
   if (clapped.has(current.id)) return toast('이미 박수 쳤어요 👏');
-  const w = current; clapped.add(w.id); ls.set('gj_claps', [...clapped]); w.claps++; paintClap(); renderWorks();
-  try { const r = await api('clap', { id: w.id }, true); w.claps = r.claps; if (current === w) paintClap(); renderWorks(); } catch (_) {}
+  const w = current; clapped.add(w.id); ls.set('gj_claps', [...clapped]); syncClaps(w.id, w.claps + 1);
+  try { const r = await api('clap', { id: w.id }, true); syncClaps(w.id, r.claps); } catch (_) {}
 });
 $('vClose').addEventListener('click', () => closeModal('viewModal'));
 $('vHide').addEventListener('click', async () => {
@@ -460,7 +497,6 @@ function demoApi(action, d) {
   if (!demo) {
     const extra = window.DEMO_WORKS || [];
     const cls = ['주안노인문화센터', '검단근로자복합문화센터'];
-    extra.forEach(w => { if (!cls.includes(w.cls)) cls.push(w.cls) });
     demo = { classes: cls, works: extra.map(w => ({ ...w })) };
   }
   const wait = v => new Promise(r => setTimeout(() => r({ ok: true, ...v }), 450));
