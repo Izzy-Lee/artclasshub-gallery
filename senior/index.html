@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>그림 자랑방</title>
-<meta name="description" content="환타 선생님 미술 수업 — 내 그림을 올리고 함께 구경하는 곳">
+<meta name="description" content="이영지의 미술 수업 수강생을 위한 페이지입니다.">
 <meta name="theme-color" content="#EEFAF5">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
@@ -45,6 +45,12 @@ header{display:flex;align-items:center;justify-content:space-between;gap:10px;pa
 .emoji{font-size:30px;line-height:1}
 
 /* 입력 */
+.birth{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:0 0 10px}
+.birth label{display:flex;align-items:center;gap:4px;font-weight:800;font-size:20px}
+.birth input.t{margin:0;text-align:center;padding:10px 6px}
+.lunar{display:flex;gap:8px;margin:0 0 18px}
+.lunar button{flex:1;min-height:52px;border:2.5px solid var(--line);border-radius:14px;background:#fff;font-weight:800;font-size:19px;cursor:pointer}
+.lunar button[aria-pressed=true]{background:var(--pinkcard)}
 label.f{display:block;font-weight:900;font-size:21px;margin:0 0 8px}
 input.t{width:100%;min-height:62px;padding:10px 16px;border:2.5px solid var(--line);border-radius:16px;background:#fff;font-size:24px;font-weight:700;margin:0 0 18px}
 input.t::placeholder{color:#9fb5ab;font-weight:600}
@@ -138,7 +144,7 @@ footer button{background:none;border:0;text-decoration:underline;font-size:16px;
 
 <div class="wrap">
 <header>
-  <div class="logo"><i><svg width="28" height="22" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 5c3-3 5 3 8 0s5 3 8 0 4 0 4 0" fill="none" stroke="#1FAE88" stroke-width="2.8" stroke-linecap="round"/><path d="M2 12c3-3 5 3 8 0s5 3 8 0 4 0 4 0" fill="none" stroke="#5aa9d6" stroke-width="2.8" stroke-linecap="round"/></svg></i><span>그림 자랑방<small>환타 선생님 미술 수업</small></span></div>
+  <div class="logo"><i><svg width="28" height="22" viewBox="0 0 24 18" aria-hidden="true"><path d="M2 5c3-3 5 3 8 0s5 3 8 0 4 0 4 0" fill="none" stroke="#1FAE88" stroke-width="2.8" stroke-linecap="round"/><path d="M2 12c3-3 5 3 8 0s5 3 8 0 4 0 4 0" fill="none" stroke="#5aa9d6" stroke-width="2.8" stroke-linecap="round"/></svg></i><span>그림 자랑방<small>이영지의 미술 수업 수강생을 위한 페이지입니다.</small></span></div>
 </header>
 
 <!-- 설치 안내 -->
@@ -150,18 +156,25 @@ footer button{background:none;border:0;text-decoration:underline;font-size:16px;
 <!-- 들어오기 -->
 <section class="box" id="loginView" hidden>
   <h2 style="font-size:28px;font-weight:900;margin:0 0 6px">어서 오세요! 👋</h2>
-  <p class="note" style="margin:0 0 20px">이름과 휴대폰 번호만 적으면 들어갈 수 있어요.<br>처음 한 번만 하면, 다음부터는 바로 들어가요.</p>
+  <p class="note" style="margin:0 0 20px">이름, 휴대폰 번호, 생년월일만 적으면 들어갈 수 있어요.<br>처음 한 번만 하면, 다음부터는 바로 들어가요.</p>
   <form id="loginForm" novalidate>
     <label class="f" for="nm">이름</label>
     <input class="t" id="nm" autocomplete="name" placeholder="예) 김영자" maxlength="20">
     <label class="f" for="ph">휴대폰 번호</label>
     <input class="t" id="ph" type="tel" inputmode="numeric" autocomplete="tel" placeholder="010-0000-0000" maxlength="13">
+    <p class="f" id="bLabel" style="font-weight:900;font-size:21px;margin:0 0 8px">생년월일</p>
+    <div class="birth" role="group" aria-labelledby="bLabel">
+      <label><input class="t" id="by" inputmode="numeric" maxlength="4" placeholder="1955" aria-label="태어난 해">년</label>
+      <label><input class="t" id="bm" inputmode="numeric" maxlength="2" placeholder="3" aria-label="태어난 달">월</label>
+      <label><input class="t" id="bd" inputmode="numeric" maxlength="2" placeholder="15" aria-label="태어난 날">일</label>
+    </div>
+    <div class="lunar" role="group" aria-label="양력 음력"><button type="button" id="solarBtn" aria-pressed="true">양력</button><button type="button" id="lunarBtn" aria-pressed="false">음력</button></div>
     <div id="clsWrap">
       <p class="f" id="clsLabel" style="font-weight:900;font-size:21px;margin:0 0 8px">다니는 반</p>
       <div class="classes" id="classes" role="radiogroup" aria-labelledby="clsLabel"></div>
     </div>
     <div class="fixedcls" id="fixedCls" hidden></div>
-    <label class="agree"><input type="checkbox" id="agree"><span><b>개인정보 모으는 것에 동의해요</b>수업 연락과 생신 축하를 위해 이름·휴대폰 번호를 선생님만 볼 수 있게 보관해요. 그만두시면 언제든 지워 드려요.</span></label>
+    <label class="agree"><input type="checkbox" id="agree"><span><b>개인정보 모으는 것에 동의해요</b>수업 연락과 생신 축하를 위해 이름·휴대폰 번호·생년월일을 선생님만 볼 수 있게 보관해요. 그만두시면 언제든 지워 드려요.</span></label>
     <div class="err" id="loginErr" role="alert" hidden></div>
     <button class="btn main" type="submit" id="loginBtn">들어가기</button>
   </form>
@@ -303,17 +316,27 @@ $('ph').addEventListener('input', e => {
   const d = e.target.value.replace(/\D/g, '').slice(0, 11);
   e.target.value = d.length < 4 ? d : d.length < 8 ? `${d.slice(0, 3)}-${d.slice(3)}` : `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
 });
+let lunar = false;
+const setLunar = v => { lunar = v; $('solarBtn').setAttribute('aria-pressed', !v); $('lunarBtn').setAttribute('aria-pressed', v); };
+$('solarBtn').addEventListener('click', () => setLunar(false));
+$('lunarBtn').addEventListener('click', () => setLunar(true));
+['by', 'bm', 'bd'].forEach(id => $(id).addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); if (id === 'by' && e.target.value.length === 4) $('bm').focus(); if (id === 'bm' && (e.target.value.length === 2 || +e.target.value > 1)) $('bd').focus(); }));
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   const err = t => { $('loginErr').textContent = t; $('loginErr').hidden = !t; if (t) $('loginErr').scrollIntoView({ block: 'center', behavior: 'smooth' }) };
   const name = $('nm').value.replace(/\s+/g, ''), phone = $('ph').value.replace(/\D/g, '');
   if (name.length < 2) return err('이름을 적어 주세요.');
   if (!/^01\d{8,9}$/.test(phone)) return err('휴대폰 번호 11자리를 적어 주세요.');
+  const y = +$('by').value, m = +$('bm').value, d = +$('bd').value;
+  const bdt = new Date(y, m - 1, d);
+  const dayOk = lunar ? (m >= 1 && m <= 12 && d >= 1 && d <= 30) : (bdt.getMonth() === m - 1 && bdt.getDate() === d);
+  if (!(y >= 1920 && y <= new Date().getFullYear() && dayOk)) return err('생년월일을 다시 확인해 주세요. (예: 1955년 3월 15일)');
+  const birth = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
   if (!$('agree').checked) return err('동의 칸에 체크해 주세요.');
   err('');
   $('loginBtn').disabled = true; busy('들어가는 중…');
   try {
-    const r = await api('login', { name, phone, cls: chosen, consent: true }, true);
+    const r = await api('login', { name, phone, birth, lunar, cls: chosen, consent: true }, true);
     me = { ...r.member, token: r.token }; ls.set('gj_me', me);
     busy(); startHome(r.isNew ? `${me.name} 님, 환영해요! 🎉` : `${me.name} 님, 반가워요!`);
   } catch (x) { busy(); err(x.message); }
@@ -462,7 +485,7 @@ $('upGo').addEventListener('click', async () => {
 });
 
 /* ── 나가기 ── */
-function logout() { ls.del('gj_me'); me = null; $('nm').value = ''; $('ph').value = ''; $('agree').checked = false; show('login'); renderClasses(); scrollTo(0, 0) }
+function logout() { ls.del('gj_me'); me = null; $('nm').value = ''; $('ph').value = ''; $('by').value = $('bm').value = $('bd').value = ''; setLunar(false); $('agree').checked = false; show('login'); renderClasses(); scrollTo(0, 0) }
 $('logout').addEventListener('click', () => { if (confirm('지금 휴대폰에서 나갈까요?')) logout() });
 
 /* ── 휴대폰 화면에 설치 ── */

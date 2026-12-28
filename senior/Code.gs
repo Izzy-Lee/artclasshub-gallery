@@ -13,7 +13,7 @@ const PROP = PropertiesService.getScriptProperties();
 const TZ = 'Asia/Seoul';
 const DEFAULT_CLASSES = ['주안노인문화센터', '검단근로자복합문화센터'];
 
-const H_MEMBER = ['회원번호', '이름', '전화번호', '반', '가입일', '최근 접속', '생신(월/일)', '메모'];
+const H_MEMBER = ['회원번호', '이름', '전화번호', '반', '가입일', '최근 접속', '생년월일', '메모'];
 const H_WORK = ['작품번호', '올린 때', '회원번호', '이름', '반', '한마디', '파일ID', '박수', '숨김(Y)'];
 const H_CLASS = ['반 이름', '표시 순서', '메모'];
 
@@ -98,6 +98,18 @@ function cleanName_(s) { return String(s || '').replace(/\s+/g, '').slice(0, 20)
 function cleanPhone_(s) { return String(s || '').replace(/\D/g, ''); }
 function fmtPhone_(d) { return d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, '$1-$2-$3') : d.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); }
 
+/* 생년월일: 1955-03-15 또는 1955-03-15 (음력) */
+function cleanBirth_(b, lunar) {
+  const m = String(b || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return '';
+  const y = +m[1], mo = +m[2], d = +m[3];
+  const dt = new Date(y, mo - 1, d);
+  const isLunar = lunar === true || lunar === 'true';
+  const ok = isLunar ? (mo >= 1 && mo <= 12 && d >= 1 && d <= 30) : (dt.getMonth() === mo - 1 && dt.getDate() === d);
+  if (y < 1920 || !ok) return '';
+  return m[0] + (isLunar ? ' (음력)' : '');
+}
+
 function token_(id) {
   const sig = Utilities.computeHmacSha256Signature(id, PROP.getProperty('SECRET'));
   return Utilities.base64EncodeWebSafe(sig).slice(0, 24);
@@ -116,6 +128,7 @@ function login_(p) {
   const phone = cleanPhone_(p.phone);
   if (name.length < 2) throw new Error('이름을 적어 주세요.');
   if (!/^01\d{8,9}$/.test(phone)) throw new Error('휴대폰 번호를 다시 확인해 주세요.');
+  const birth = cleanBirth_(p.birth, p.lunar);
 
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
@@ -128,6 +141,7 @@ function login_(p) {
           throw new Error('이 번호는 다른 이름으로 등록되어 있어요. 선생님께 말씀해 주세요.');
         }
         sh.getRange(i + 1, 6).setValue(now_());
+        if (birth && !String(rows[i][6] || '').trim()) sh.getRange(i + 1, 7).setValue(birth);
         let cls = String(rows[i][3] || '');
         if (!cls && p.cls) { cls = String(p.cls); sh.getRange(i + 1, 4).setValue(cls); }
         const id = String(rows[i][0]);
@@ -138,8 +152,9 @@ function login_(p) {
     const classes = getClasses_();
     const cls = String(p.cls || '');
     if (!cls || classes.indexOf(cls) < 0) throw new Error('다니시는 반을 골라 주세요.');
+    if (!birth) throw new Error('생년월일을 적어 주세요.');
     const id = 'M' + ('000' + rows.length).slice(-4);
-    sh.appendRow([id, name, fmtPhone_(phone), cls, now_(), now_(), '', '']);
+    sh.appendRow([id, name, fmtPhone_(phone), cls, now_(), now_(), birth, '']);
     return { member: { id, name, cls }, token: token_(id), isNew: true };
   } finally {
     lock.releaseLock();
@@ -233,8 +248,9 @@ function hideMine_(p) {
 }
 
 /* ───────── 생신 알림 (선택) ─────────
- * '수강생' 시트의 '생신(월/일)' 칸에 3/15 처럼 적어 두면,
+ * '수강생' 시트의 '생년월일' 칸(1955-03-15 또는 3/15)을 보고,
  * 매일 아침 8시에 오늘 생신인 분과 3일 뒤 생신인 분을 메일로 알려 드려요.
+ * '(음력)'이라고 적힌 분은 양력 날짜와 맞지 않아서 메일 맨 아래 '음력 생신' 목록에 따로 적어 드려요.
  */
 function installBirthdayAlert() {
   ScriptApp.getProjectTriggers()
@@ -249,8 +265,9 @@ function birthdayAlert() {
   const today = md(new Date());
   const soon = md(new Date(Date.now() + 3 * 864e5));
   const rows = ss_().getSheetByName('수강생').getDataRange().getValues().slice(1);
-  const hit = { today: [], soon: [] };
+  const hit = { today: [], soon: [] }, lunarList = [];
   rows.forEach(r => {
+    if (String(r[6]).indexOf('음력') >= 0) { lunarList.push(`${r[1]} 님 ${r[6]}`); return; }
     const b = birthday_(r[6]);
     if (!b) return;
     const line = `${r[1]} 님 (${r[3]}) ${r[2]}`;
@@ -261,6 +278,7 @@ function birthdayAlert() {
   let body = '';
   if (hit.today.length) body += `🎂 오늘(${today}) 생신\n- ${hit.today.join('\n- ')}\n\n`;
   if (hit.soon.length) body += `🎁 3일 뒤(${soon}) 생신\n- ${hit.soon.join('\n- ')}\n`;
+  if (lunarList.length) body += `\n🌙 음력 생신 (날짜를 직접 확인해 주세요)\n- ${lunarList.join('\n- ')}\n`;
   MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '[그림 자랑방] 수강생 생신 알림', body);
 }
 

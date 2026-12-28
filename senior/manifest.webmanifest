@@ -1,7 +1,7 @@
 {
   "name": "그림 자랑방",
   "short_name": "그림자랑방",
-  "description": "환타 선생님 미술 수업 — 내 그림을 올리고 함께 구경해요",
+  "description": "이영지의 미술 수업 수강생을 위한 페이지입니다.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
