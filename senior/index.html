@@ -24,7 +24,7 @@ button,input{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .wrap{max-width:720px;margin:0 auto;padding:0 16px}
 .box{background:var(--card);border:2.5px solid var(--line);border-radius:24px;box-shadow:0 6px 0 var(--line);padding:20px;margin:0 0 24px}
-.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line);padding:4px 14px;font-weight:800;font-size:16px;background:var(--card)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:999px;box-shadow:0 3px 0 var(--line);padding:4px 14px;font-weight:800;font-size:16px;background:var(--card);white-space:nowrap;flex:none}
 mark{background:var(--gold);color:var(--ink);padding:0 6px;border-radius:8px}
 .note{font-size:16px;color:var(--sub)}
 
@@ -84,6 +84,8 @@ input.t::placeholder{color:#9fb5ab;font-weight:600}
 .card .bot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 12px 10px}
 .card .cp{font-size:15px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .cl{font-weight:900;font-size:16px;white-space:nowrap}
+.exhead{grid-column:1/-1;font-weight:900;font-size:21px;margin:14px 0 0;padding:10px 14px;border:2.5px dashed var(--line);border-radius:14px;background:var(--sky)}
+.exhead small{display:block;font-size:15px;font-weight:700;color:var(--sub)}
 .empty{text-align:center;padding:34px 16px;font-weight:700}
 .empty .emoji{font-size:46px;display:block;margin-bottom:8px}
 .more{margin:18px 0 0}
@@ -254,6 +256,8 @@ if (qs.get('c')) ls.set('gj_hint', qs.get('c'));
 let me = ls.get('gj_me', null);
 let classes = [], chosen = ls.get('gj_hint', ''), tab = 'class', works = [], total = 0, current = null;
 let pending = null, rot = 0, pendingData = '';
+let EX = [], shown = [];
+const exCovers = () => { const seen = new Set(); return EX.filter(w => !seen.has(w.member) && seen.add(w.member)); };
 const clapped = new Set(ls.get('gj_claps', []));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const img = (w, sz) => w.src || `https://drive.google.com/thumbnail?id=${encodeURIComponent(w.fileId)}&sz=w${sz}`;
@@ -340,18 +344,21 @@ async function loadWorks(append) {
   } catch (x) { $('empty').hidden = false; $('empty').innerHTML = `<span class="emoji">😥</span>${esc(x.message)}`; }
 }
 function renderWorks() {
-  $('gal').innerHTML = works.map((w, i) => `<button type="button" class="card" data-i="${i}">
+  const ex = tab === 'all' && works.length >= total ? exCovers() : [];
+  shown = works.concat(ex);
+  const card = (w, i) => `<button type="button" class="card" data-i="${i}">
     <div class="ph"><img loading="lazy" src="${esc(img(w, 600))}" alt="${esc(w.name)} 님의 그림"></div>
     <div class="meta"><span class="nm">${esc(w.name)}<small>${esc(when(w.at))}</small></span></div>
-    <div class="bot"><span class="cp">${esc(w.caption)}</span><span class="cl">👏 ${w.claps}</span></div></button>`).join('');
+    <div class="bot"><span class="cp">${w.ex ? `그림 ${EX.filter(x => x.member === w.member).length}점` : esc(w.caption)}</span><span class="cl">👏 ${w.claps}</span></div></button>`;
+  $('gal').innerHTML = works.map(card).join('') + (ex.length ? `<div class="exhead">🌍 해외작가반 (예시)<small>그림을 누르면 작가의 다른 그림도 넘겨 볼 수 있어요</small></div>` + ex.map((w, i) => card(w, works.length + i)).join('') : '');
   $('gal').classList.toggle('big', tab === 'mine');
   const none = { class: '우리 반에 아직 올린 그림이 없어요.<br>첫 번째로 올려 보세요!', all: '아직 올린 그림이 없어요.', mine: '아직 올린 그림이 없어요.<br>위의 <b>사진 찍기</b>를 눌러 보세요!' };
-  $('empty').hidden = works.length > 0;
-  if (!works.length) $('empty').innerHTML = `<span class="emoji">🎨</span>${none[tab]}`;
+  $('empty').hidden = shown.length > 0;
+  if (!shown.length) $('empty').innerHTML = `<span class="emoji">🎨</span>${none[tab]}`;
   $('moreBtn').hidden = works.length >= total;
 }
 $('moreBtn').addEventListener('click', () => loadWorks(true));
-$('gal').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openView(works[+c.dataset.i]) });
+$('gal').addEventListener('click', e => { const c = e.target.closest('.card'); if (c) openView(shown[+c.dataset.i]) });
 
 /* ── 크게 보기: 그 사람 그림만 좌우로 넘기기 ── */
 let slides = [], idx = 0;
@@ -359,6 +366,7 @@ async function openView(w) {
   slides = [w]; idx = 0;
   $('vWho').textContent = `${w.name} 님의 그림`;
   renderSlides(); openModal('viewModal');
+  if (w.ex) { slides = EX.filter(x => x.member === w.member); idx = Math.max(0, slides.indexOf(w)); renderSlides(); return; }
   try {
     const r = await api('list', { scope: 'mine', member: w.member, offset: 0, size: 100 });
     if (current !== w && slides[0] !== w) return;
@@ -394,10 +402,11 @@ function paintClap() {
   $('vClap').classList.toggle('done', done);
   $('vClap').innerHTML = done ? `👏 박수 쳤어요 (${current.claps})` : `👏 박수 치기 (${current.claps})`;
 }
-function syncClaps(id, n) { works.forEach(x => { if (x.id === id) x.claps = n }); slides.forEach(x => { if (x.id === id) x.claps = n }); renderWorks(); if (current && current.id === id) paintClap(); }
+function syncClaps(id, n) { works.concat(EX).forEach(x => { if (x.id === id) x.claps = n }); slides.forEach(x => { if (x.id === id) x.claps = n }); renderWorks(); if (current && current.id === id) paintClap(); }
 $('vClap').addEventListener('click', async () => {
   if (clapped.has(current.id)) return toast('이미 박수 쳤어요 👏');
   const w = current; clapped.add(w.id); ls.set('gj_claps', [...clapped]); syncClaps(w.id, w.claps + 1);
+  if (w.ex || DEMO) return;
   try { const r = await api('clap', { id: w.id }, true); syncClaps(w.id, r.claps); } catch (_) {}
 });
 $('vClose').addEventListener('click', () => closeModal('viewModal'));
@@ -495,9 +504,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 let demo = null;
 function demoApi(action, d) {
   if (!demo) {
-    const extra = window.DEMO_WORKS || [];
-    const cls = ['주안노인문화센터', '검단근로자복합문화센터'];
-    demo = { classes: cls, works: extra.map(w => ({ ...w })) };
+    demo = { classes: ['주안노인문화센터', '검단근로자복합문화센터'], works: [] };
   }
   const wait = v => new Promise(r => setTimeout(() => r({ ok: true, ...v }), 450));
   if (action === 'classes') return wait({ classes: demo.classes });
@@ -517,7 +524,8 @@ function demoApi(action, d) {
 /* ── 시작 ── */
 (async function init() {
   $('demoBar').hidden = !DEMO;
-  if (DEMO) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'demo-data.js'; sc.onload = sc.onerror = ok; document.head.appendChild(sc) });
+  await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'demo-data.js?v=3'; sc.onload = sc.onerror = ok; document.head.appendChild(sc) });
+  EX = window.DEMO_WORKS || [];
   if (me) { startHome(); }
   else show('login');
   try { const r = await api('classes'); classes = r.classes; if (!classes.includes(chosen)) chosen = classes.length === 1 ? classes[0] : ''; }
