@@ -79,8 +79,8 @@ input.t::placeholder{color:#9fb5ab;font-weight:600}
 .card .ph{aspect-ratio:1;background:var(--sky);border-bottom:2.5px solid var(--line);overflow:hidden}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .card .meta{padding:10px 12px 4px}
-.card .nm{display:block;font-weight:900;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.card .nm small{font-weight:700;font-size:14px;color:var(--sub);margin-left:4px}
+.card .nm{display:block;font-weight:900;font-size:18px;line-height:1.3;overflow-wrap:anywhere}
+.card .nm small{font-weight:700;font-size:14px;color:var(--sub);margin-left:5px;white-space:nowrap;display:inline-block}
 .card .bot{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:0 12px 10px}
 .card .cp{font-size:15px;color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card .cl{font-weight:900;font-size:16px;white-space:nowrap}
@@ -456,15 +456,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.se
 
 /* ── 미리보기용 가짜 서버 ── */
 let demo = null;
-function demoArt(h1, h2, h3) {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><rect width="300" height="300" fill="#fffaf5"/><circle cx="110" cy="120" r="80" fill="hsl(${h1} 70% 70% / .7)"/><circle cx="190" cy="150" r="70" fill="hsl(${h2} 65% 68% / .65)"/><circle cx="140" cy="200" r="60" fill="hsl(${h3} 60% 66% / .6)"/><path d="M20 260c60-30 120 20 260-10" stroke="hsl(${h2} 40% 35%)" stroke-width="5" fill="none" stroke-linecap="round"/></svg>`;
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-}
 function demoApi(action, d) {
   if (!demo) {
+    const extra = window.DEMO_WORKS || [];
     const cls = ['주안노인문화센터', '검단근로자복합문화센터'];
-    const names = ['김영자', '박순희', '이정옥', '최명수', '정말순', '한복례', '오경자', '윤태호'];
-    demo = { classes: cls, works: names.map((n, i) => ({ id: 'D' + i, at: `2027-01-${String(20 - i).padStart(2, '0')} 11:00`, member: 'X' + i, name: n, cls: cls[i % 2], caption: ['봄날 벚꽃', '', '우리 손주', '바다 풍경', '', '빨간 사과', '꽃병', ''][i], src: demoArt(i * 47 % 360, (i * 47 + 120) % 360, (i * 47 + 220) % 360), claps: (i * 3) % 7 })) };
+    extra.forEach(w => { if (!cls.includes(w.cls)) cls.push(w.cls) });
+    demo = { classes: cls, works: extra.map(w => ({ ...w })) };
   }
   const wait = v => new Promise(r => setTimeout(() => r({ ok: true, ...v }), 450));
   if (action === 'classes') return wait({ classes: demo.classes });
@@ -484,6 +481,7 @@ function demoApi(action, d) {
 /* ── 시작 ── */
 (async function init() {
   $('demoBar').hidden = !DEMO;
+  if (DEMO) await new Promise(ok => { const sc = document.createElement('script'); sc.src = 'demo-data.js'; sc.onload = sc.onerror = ok; document.head.appendChild(sc) });
   if (me) { startHome(); }
   else show('login');
   try { const r = await api('classes'); classes = r.classes; if (!classes.includes(chosen)) chosen = classes.length === 1 ? classes[0] : ''; }
